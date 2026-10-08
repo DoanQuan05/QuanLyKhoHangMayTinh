@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,13 @@ Route::middleware(['auth'])->group(function () {
     // Quản lý mật khẩu
     Route::get('/password/change', [UserController::class, 'showChangePassword'])->name('password.change');
     Route::post('/password/change', [UserController::class, 'changePassword'])->name('password.update');
+
+    // Quản lý Sản phẩm / Máy tính
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::get('/products/stock', [ProductController::class, 'stock'])->name('products.stock');
 
     // Quản lý tài khoản người dùng (Admin)
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
