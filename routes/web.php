@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\InboundController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -37,6 +38,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
     Route::put('/customers/{id}', [CustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+
+    // Quản lý Phiếu Nhập kho
+    Route::get('/inbounds', [InboundController::class, 'index'])->name('inbounds.index');
+    Route::get('/inbounds/create', [InboundController::class, 'create'])->name('inbounds.create');
+    Route::post('/inbounds', [InboundController::class, 'store'])->name('inbounds.store');
+    Route::get('/inbounds/{id}', [InboundController::class, 'show'])->name('inbounds.show');
+    Route::post('/inbounds/{id}/cancel', [InboundController::class, 'cancel'])->name('inbounds.cancel');
 
     // Quản lý tài khoản người dùng (Admin)
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
