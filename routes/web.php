@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InboundController;
+use App\Http\Controllers\OutboundController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -45,6 +46,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/inbounds', [InboundController::class, 'store'])->name('inbounds.store');
     Route::get('/inbounds/{id}', [InboundController::class, 'show'])->name('inbounds.show');
     Route::post('/inbounds/{id}/cancel', [InboundController::class, 'cancel'])->name('inbounds.cancel');
+
+    // Quản lý Phiếu Xuất kho
+    Route::get('/outbounds', [OutboundController::class, 'index'])->name('outbounds.index');
+    Route::get('/outbounds/create', [OutboundController::class, 'create'])->name('outbounds.create');
+    Route::post('/outbounds', [OutboundController::class, 'store'])->name('outbounds.store');
+    Route::get('/outbounds/{id}', [OutboundController::class, 'show'])->name('outbounds.show');
+    Route::post('/outbounds/{id}/cancel', [OutboundController::class, 'cancel'])->name('outbounds.cancel');
 
     // Quản lý tài khoản người dùng (Admin)
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
