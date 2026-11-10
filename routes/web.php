@@ -4,6 +4,8 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InboundController;
 use App\Http\Controllers\OutboundController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StockCardController;
+use App\Http\Controllers\StockCheckController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +55,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/outbounds', [OutboundController::class, 'store'])->name('outbounds.store');
     Route::get('/outbounds/{id}', [OutboundController::class, 'show'])->name('outbounds.show');
     Route::post('/outbounds/{id}/cancel', [OutboundController::class, 'cancel'])->name('outbounds.cancel');
+
+    // Thẻ kho (Stock Card)
+    Route::get('/stock-cards', [StockCardController::class, 'index'])->name('stock-cards.index');
+
+    // Kiểm kê & Điều chỉnh tồn kho
+    Route::get('/stock-check', [StockCheckController::class, 'index'])->name('stock-check.index');
+    Route::post('/stock-check/adjust', [StockCheckController::class, 'adjust'])->name('stock-check.adjust');
 
     // Quản lý tài khoản người dùng (Admin)
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
