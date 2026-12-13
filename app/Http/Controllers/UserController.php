@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,7 +56,7 @@ class UserController extends Controller
             'password_confirmation.same' => 'Mật khẩu xác nhận không khớp.',
         ]);
 
-        $user = \App\Models\User::create([
+        $user = User::create([
             'username' => $validated['username'],
             'full_name' => $validated['full_name'],
             'email' => $validated['email'] ?? null,
@@ -67,7 +68,7 @@ class UserController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Đăng ký tài khoản thành công! Chào mừng ' . $user->full_name);
+        return redirect()->route('dashboard')->with('success', 'Đăng ký tài khoản thành công! Chào mừng '.$user->full_name);
     }
 
     public function login(Request $request)

@@ -52,4 +52,3 @@ class ReportController extends Controller
         return view('reports.slow-moving', compact('products', 'mode', 'days', 'agingMonths'));
     }
 }
-

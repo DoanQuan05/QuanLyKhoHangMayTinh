@@ -1,5 +1,8 @@
 # HỆ THỐNG QUẢN LÝ KHO MÁY TÍNH & THIẾT BỊ CNTT
 
+![CI Status](https://github.com/dangdh05/QuanLyKhoHangMayTinh/actions/workflows/ci.yml/badge.svg)
+![CD Status](https://github.com/dangdh05/QuanLyKhoHangMayTinh/actions/workflows/cd.yml/badge.svg)
+
 Hệ thống được phát triển theo **thuần mô hình MVC (Model - View - Controller)** kết hợp **Service Layer**, tuân thủ 100% tài liệu phân tích nghiệp vụ, Class Diagram, Database ERD và 13 Sequence Diagrams.
 
 ---

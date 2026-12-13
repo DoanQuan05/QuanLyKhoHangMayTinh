@@ -1,0 +1,92 @@
+name: CD - Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, dom, curl, fileinfo, zip
+          coverage: none
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache thư viện Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-8.4-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-8.4-
+
+      - name: Cài đặt dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --optimize-autoloader
+          npm install --no-audit --no-fund
+
+      - name: Chuẩn bị môi trường kiểm thử
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Kiểm tra chuẩn code và build
+        run: |
+          php vendor/bin/pint --test
+          npm run build
+
+      - name: Chạy kiểm thử tự động (PHPUnit)
+        run: php artisan test
+
+  build-and-push:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Đăng nhập Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build và đẩy Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/quan-ly-kho-may-tinh:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/quan-ly-kho-may-tinh:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_SSH_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH và triển khai lên máy chủ
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /opt/quan-ly-kho-may-tinh
+            git pull origin main
+            docker compose pull
+            docker compose up -d --build
+            docker compose exec -T app php artisan migrate --force
