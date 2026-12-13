@@ -3,7 +3,7 @@ FROM node:20-alpine AS frontend
 WORKDIR /app
 COPY package*.json vite.config.js ./
 COPY resources ./resources
-RUN npm ci && npm run build
+RUN npm install --no-audit --no-fund && npm run build
 
 # Stage 2: Runtime PHP 8.4 + Apache cho Laravel
 FROM php:8.4-apache

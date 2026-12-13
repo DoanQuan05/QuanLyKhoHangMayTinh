@@ -23,7 +23,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Cache thư viện Composer
         uses: actions/cache@v4
@@ -36,7 +35,7 @@ jobs:
       - name: Cài đặt dependencies
         run: |
           composer install --no-interaction --prefer-dist --optimize-autoloader
-          npm ci
+          npm install --no-audit --no-fund
 
       - name: Chuẩn bị môi trường kiểm thử
         run: |
