@@ -1,0 +1,62 @@
+name: CI - Laravel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ["8.3", "8.4"]
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt PHP ${{ matrix.php-version }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, dom, curl, fileinfo, zip
+          coverage: none
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Cache thư viện Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ matrix.php-version }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-${{ matrix.php-version }}-
+
+      - name: Cài đặt thư viện PHP (Composer)
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Cài đặt thư viện Frontend (npm)
+        run: npm ci
+
+      - name: Chuẩn bị file .env và App Key
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Kiểm tra chuẩn code PHP (Laravel Pint)
+        run: php vendor/bin/pint --test
+
+      - name: Build tài nguyên Frontend (Vite)
+        run: npm run build
+
+      - name: Chạy kiểm thử tự động (PHPUnit)
+        run: php artisan test

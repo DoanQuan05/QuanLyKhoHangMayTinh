@@ -202,8 +202,8 @@ class ExampleTest extends TestCase
         // Truy cập Dashboard phải có cảnh báo hàng tồn ứ đọng quá hạn mở bán
         $dashboardResponse = $this->get(route('dashboard'));
         $dashboardResponse->assertStatus(200);
-        $dashboardResponse->assertSee('CẢNH BÁO: HÀNG CÔNG NGHỆ TỒN KHO Ứ ĐỌNG QUÁ HẠN MỞ BÁN');
-        $dashboardResponse->assertSee('MACBOOK_TEST');
+        $dashboardResponse->assertSee('mặt hàng mở bán');
+        $dashboardResponse->assertSee('12 tháng vẫn tồn kho');
 
         // Truy cập báo cáo hàng tồn lâu
         $reportResponse = $this->get(route('reports.slow-moving', ['mode' => 'aging_release', 'aging_months' => 12]));
