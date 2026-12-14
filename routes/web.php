@@ -29,46 +29,60 @@ Route::middleware(['auth'])->group(function () {
 
     // Quản lý Sản phẩm / Máy tính
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
-    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::middleware('permission:products.manage')->group(function () {
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    });
     Route::get('/products/stock', [ProductController::class, 'stock'])->name('products.stock');
 
     // Quản lý Nhà cung cấp
     Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
-    Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
-    Route::put('/suppliers/{id}', [SupplierController::class, 'update'])->name('suppliers.update');
-    Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+    Route::middleware('permission:suppliers.manage')->group(function () {
+        Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::put('/suppliers/{id}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+    });
 
     // Quản lý Khách hàng
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
-    Route::put('/customers/{id}', [CustomerController::class, 'update'])->name('customers.update');
-    Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+    Route::middleware('permission:customers.manage')->group(function () {
+        Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+        Route::put('/customers/{id}', [CustomerController::class, 'update'])->name('customers.update');
+        Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+    });
 
     // Quản lý Phiếu Nhập kho
     Route::get('/inbounds', [InboundController::class, 'index'])->name('inbounds.index');
-    Route::get('/inbounds/create', [InboundController::class, 'create'])->name('inbounds.create');
-    Route::post('/inbounds', [InboundController::class, 'store'])->name('inbounds.store');
+    Route::get('/inbounds/create', [InboundController::class, 'create'])
+        ->middleware('permission:inbounds.create')->name('inbounds.create');
+    Route::post('/inbounds', [InboundController::class, 'store'])
+        ->middleware('permission:inbounds.create')->name('inbounds.store');
     Route::get('/inbounds/{id}', [InboundController::class, 'show'])->name('inbounds.show');
-    Route::post('/inbounds/{id}/cancel', [InboundController::class, 'cancel'])->name('inbounds.cancel');
+    Route::post('/inbounds/{id}/cancel', [InboundController::class, 'cancel'])
+        ->middleware('permission:inbounds.cancel')->name('inbounds.cancel');
 
     // Quản lý Phiếu Xuất kho
     Route::get('/outbounds', [OutboundController::class, 'index'])->name('outbounds.index');
-    Route::get('/outbounds/create', [OutboundController::class, 'create'])->name('outbounds.create');
-    Route::post('/outbounds', [OutboundController::class, 'store'])->name('outbounds.store');
+    Route::get('/outbounds/create', [OutboundController::class, 'create'])
+        ->middleware('permission:outbounds.create')->name('outbounds.create');
+    Route::post('/outbounds', [OutboundController::class, 'store'])
+        ->middleware('permission:outbounds.create')->name('outbounds.store');
     Route::get('/outbounds/{id}', [OutboundController::class, 'show'])->name('outbounds.show');
-    Route::post('/outbounds/{id}/cancel', [OutboundController::class, 'cancel'])->name('outbounds.cancel');
+    Route::post('/outbounds/{id}/cancel', [OutboundController::class, 'cancel'])
+        ->middleware('permission:outbounds.cancel')->name('outbounds.cancel');
 
     // Thẻ kho (Stock Card)
     Route::get('/stock-cards', [StockCardController::class, 'index'])->name('stock-cards.index');
 
     // Kiểm kê & Điều chỉnh tồn kho
-    Route::get('/stock-check', [StockCheckController::class, 'index'])->name('stock-check.index');
-    Route::post('/stock-check/adjust', [StockCheckController::class, 'adjust'])->name('stock-check.adjust');
+    Route::middleware('permission:stock_check.adjust')->group(function () {
+        Route::get('/stock-check', [StockCheckController::class, 'index'])->name('stock-check.index');
+        Route::post('/stock-check/adjust', [StockCheckController::class, 'adjust'])->name('stock-check.adjust');
+    });
 
     // Thống kê & Báo cáo
-    Route::prefix('reports')->name('reports.')->group(function () {
+    Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function () {
         Route::get('/in-out-stock', [ReportController::class, 'inOutStock'])->name('in-out-stock');
         Route::get('/low-stock', [ReportController::class, 'lowStock'])->name('low-stock');
         Route::get('/inventory-value', [ReportController::class, 'inventoryValue'])->name('inventory-value');
@@ -76,8 +90,10 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Quản lý tài khoản người dùng (Admin)
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
-    Route::post('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+    Route::middleware('permission:users.manage')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::post('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+    });
 });
